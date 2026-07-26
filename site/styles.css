@@ -28,6 +28,12 @@
   --line: #ece7e8;
   --gold: #e8b84b;
   --shell: min(1360px, calc(100% - 80px));
+  --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --motion-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-fast: 150ms;
+  --motion-ui: 220ms;
+  --motion-reveal: 760ms;
 }
 
 * {
@@ -101,6 +107,9 @@ img {
   background: transparent;
   cursor: pointer;
   position: relative;
+  transition:
+    color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--motion-out);
 }
 
 .icon-button svg {
@@ -193,8 +202,9 @@ img {
   background: var(--pink);
   font-weight: 600;
   transition:
-    transform 180ms ease,
-    background 180ms ease;
+    transform var(--motion-fast) var(--motion-out),
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-ui) ease;
 }
 
 .split-button span {
@@ -214,6 +224,15 @@ img {
 .split-button:focus-visible {
   background: #df5f90;
   transform: translateY(-2px);
+}
+
+.icon-button:active,
+.split-button:active,
+.testimonial-controls button:active,
+.search-dialog button:active,
+.back-to-top:active,
+.socials a:active {
+  transform: scale(0.97);
 }
 
 .rating {
@@ -262,6 +281,34 @@ img {
   object-position: bottom center;
   position: relative;
   z-index: 2;
+}
+
+.hero-copy h1,
+.hero-copy > p,
+.hero-cta-row,
+.hero-portrait img,
+.vertical-word {
+  animation: beautyCompose 820ms var(--motion-out) both;
+}
+
+.hero-copy h1 {
+  animation-delay: 45ms;
+}
+
+.hero-copy > p {
+  animation-delay: 100ms;
+}
+
+.hero-cta-row {
+  animation-delay: 155ms;
+}
+
+.hero-portrait img {
+  animation-delay: 90ms;
+}
+
+.vertical-word {
+  animation-delay: 190ms;
 }
 
 .vertical-word {
@@ -619,7 +666,9 @@ img {
   background: var(--pink);
   font-size: 26px;
   cursor: pointer;
-  transition: background 160ms ease;
+  transition:
+    background-color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--motion-out);
 }
 
 .testimonial-controls button:hover,
@@ -729,7 +778,10 @@ footer {
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px);
-  transition: 180ms ease;
+  transition:
+    opacity var(--motion-ui) var(--motion-out),
+    transform var(--motion-ui) var(--motion-out),
+    background-color var(--motion-fast) ease;
 }
 
 .back-to-top.visible {
@@ -743,17 +795,41 @@ footer {
   padding: 0;
   border: 0;
   background: transparent;
+  overflow: visible;
 }
 
 .search-dialog::backdrop {
-  background: rgb(27 38 43 / 76%);
+  background: rgb(27 38 43 / 0%);
   backdrop-filter: blur(5px);
+  transition: background-color 260ms var(--motion-out);
+}
+
+.search-dialog.is-visible::backdrop {
+  background: rgb(27 38 43 / 76%);
 }
 
 .search-dialog form {
   padding: 44px;
   position: relative;
   background: #fff;
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(8px) scale(0.96);
+  transform-origin: center;
+  transition:
+    opacity 260ms var(--motion-out),
+    filter 260ms var(--motion-out),
+    transform 260ms var(--motion-out);
+}
+
+.search-dialog.is-visible form {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
+.search-dialog.is-closing form {
+  transition-duration: 170ms;
 }
 
 .search-dialog label {
@@ -791,6 +867,81 @@ footer {
   background: transparent;
   font-size: 26px;
   cursor: pointer;
+  transition:
+    color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--motion-out);
+}
+
+.motion-ready .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--motion-reveal) var(--motion-out),
+    transform var(--motion-reveal) var(--motion-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.motion-ready .reveal.reveal-image {
+  clip-path: inset(0 0 13% 0);
+  transform: translateY(10px);
+  transition:
+    clip-path 880ms var(--motion-in-out),
+    opacity var(--motion-reveal) var(--motion-out),
+    transform 880ms var(--motion-out);
+}
+
+.motion-ready .reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+.motion-ready .reveal.reveal-image.is-revealed {
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0);
+}
+
+@keyframes beautyCompose {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feature-card,
+  .service-card,
+  .about-visual > img,
+  .map-section img {
+    transition:
+      transform 360ms var(--motion-out),
+      box-shadow 360ms ease;
+  }
+
+  .feature-card:hover,
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 55px rgb(44 35 39 / 10%);
+  }
+
+  .about-visual:hover > img,
+  .map-section:hover img {
+    transform: scale(1.012);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .split-button:hover,
+  .split-button:focus-visible {
+    transform: none;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1025,10 +1176,33 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  }
+
+  .hero-copy h1,
+  .hero-copy > p,
+  .hero-cta-row,
+  .hero-portrait img,
+  .vertical-word {
+    animation: none !important;
+  }
+
+  .motion-ready .reveal,
+  .motion-ready .reveal.reveal-image,
+  .motion-ready .reveal.is-revealed,
+  .motion-ready .reveal.reveal-image.is-revealed {
+    opacity: 1;
+    clip-path: none;
+    filter: none;
+    transform: none;
+    transition: opacity 180ms ease;
+  }
+
+  .search-dialog form,
+  .search-dialog.is-visible form {
+    filter: none;
+    transform: none;
+    transition: opacity 180ms ease;
   }
 }
